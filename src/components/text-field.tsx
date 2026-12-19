@@ -7,7 +7,7 @@ export function TextField({ label, ...inputProps }: Props) {
     <View className="mb-4">
       <Text className="mb-1.5 text-sm font-medium text-gray-700">{label}</Text>
       <TextInput
-        className="rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900"
+        className="rounded-2xl border border-white bg-white/80 px-4 py-3.5 text-base text-gray-900"
         placeholderTextColor="#9CA3AF"
         {...inputProps}
       />

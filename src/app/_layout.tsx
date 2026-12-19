@@ -1,38 +1,44 @@
+import { ClerkProvider, useAuth } from "@clerk/expo";
+import { tokenCache } from "@clerk/expo/token-cache";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 
-import { SessionProvider, useSession } from "@/context/session";
 import "../../global.css";
 
-// Keep the splash screen up until the saved session has been restored,
+const publishableKey: string = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "";
+if (!publishableKey) {
+  throw new Error("Add EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY to your .env file");
+}
+
+// Keep the splash screen up until Clerk has restored the saved session,
 // so signed-in users never see a flash of the sign-in screen.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
+    <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
       <RootNavigator />
-    </SessionProvider>
+    </ClerkProvider>
   );
 }
 
 function RootNavigator() {
-  const { session, isLoading } = useSession();
+  const { isLoaded, isSignedIn } = useAuth();
 
   useEffect(() => {
-    if (!isLoading) SplashScreen.hide();
-  }, [isLoading]);
+    if (isLoaded) SplashScreen.hide();
+  }, [isLoaded]);
 
-  if (isLoading) return null;
+  if (!isLoaded) return null;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={!!isSignedIn}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
 
-      <Stack.Protected guard={!session}>
+      <Stack.Protected guard={!isSignedIn}>
         <Stack.Screen name="sign-in" />
         <Stack.Screen name="sign-up" />
       </Stack.Protected>

@@ -1,41 +1,41 @@
-import { Text, View } from "react-native";
+import { Link } from "expo-router";
+import { Pressable, Text, View } from "react-native";
 
-import { formatMoney, nextBillingDate, type Subscription } from "@/data/subscriptions";
+import { Card, DueBadge, Price } from "@/components/ui";
+import { SubscriptionLogo } from "@/components/subscription-logo";
+import { daysUntil, formatDate, nextBillingDate, type Subscription } from "@/data/subscriptions";
 
+/** A row in the payments list. Tapping it opens the subscription's details. */
 export function SubscriptionCard({ subscription }: { subscription: Subscription }) {
   const next = nextBillingDate(subscription);
-  const days = Math.round((next.getTime() - new Date().setHours(0, 0, 0, 0)) / 86_400_000);
-  const renews =
-    days === 0 ? "Renews today" : days === 1 ? "Renews tomorrow" : `Renews in ${days} days`;
+  const days = daysUntil(next);
 
   return (
-    <View className="flex-row items-center rounded-2xl bg-white p-4 shadow-sm">
-      <View
-        className="h-12 w-12 items-center justify-center rounded-xl"
-        style={{ backgroundColor: subscription.color }}
-      >
-        <Text className="text-lg font-bold text-white">{subscription.name[0]}</Text>
-      </View>
+    <Link href={{ pathname: "/subscription/[id]", params: { id: subscription.id } }} asChild>
+      <Pressable accessibilityRole="button" className="active:opacity-80">
+        <Card className="flex-row items-center p-3.5">
+          <SubscriptionLogo subscription={subscription} />
 
-      <View className="ml-3 flex-1">
-        <Text className="text-base font-semibold text-gray-900">{subscription.name}</Text>
-        <Text className="text-sm text-gray-500">
-          {subscription.plan} · {subscription.category}
-        </Text>
-        <Text className={`mt-0.5 text-xs ${days <= 3 ? "text-orange-600" : "text-gray-400"}`}>
-          {renews} ·{" "}
-          {next.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-        </Text>
-      </View>
+          <View className="ml-3 flex-1">
+            <View className="flex-row items-center gap-2">
+              <Text className="shrink text-base font-semibold text-gray-900" numberOfLines={1}>
+                {subscription.name}
+              </Text>
+              <DueBadge days={days} />
+            </View>
+            <Text className="mt-0.5 text-xs text-gray-500" numberOfLines={1}>
+              {subscription.plan} · Renews {formatDate(next)}
+            </Text>
+          </View>
 
-      <View className="items-end">
-        <Text className="text-base font-semibold text-gray-900">
-          {formatMoney(subscription.price, subscription.currency)}
-        </Text>
-        <Text className="text-xs text-gray-400">
-          /{subscription.billingCycle === "monthly" ? "mo" : "yr"}
-        </Text>
-      </View>
-    </View>
+          <View className="ml-2 items-end">
+            <Price amount={subscription.price} size="sm" />
+            <Text className="text-[11px] text-gray-500">
+              per {subscription.billingCycle === "monthly" ? "month" : "year"}
+            </Text>
+          </View>
+        </Card>
+      </Pressable>
+    </Link>
   );
 }

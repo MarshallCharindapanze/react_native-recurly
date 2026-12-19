@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ScreenBackground } from "@/components/ui";
+
 type Props = { title: string; subtitle: string; children: ReactNode };
 
 /** Shared shell for the sign-in / sign-up screens. */
@@ -10,9 +12,10 @@ export function AuthScreen({ title, subtitle, children }: Props) {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-gray-50"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
+      <ScreenBackground />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{

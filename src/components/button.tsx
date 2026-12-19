@@ -14,8 +14,8 @@ export function Button({ title, onPress, loading = false, variant = "primary" }:
       accessibilityRole="button"
       disabled={loading}
       onPress={onPress}
-      className={`items-center rounded-xl py-3.5 active:opacity-80 ${
-        primary ? "bg-blue-600" : "bg-gray-100"
+      className={`items-center rounded-2xl py-4 active:opacity-80 ${
+        primary ? "bg-blue-600 shadow-md shadow-blue-600/40" : "border border-white bg-white/75"
       } ${loading ? "opacity-70" : ""}`}
     >
       {loading ? (
